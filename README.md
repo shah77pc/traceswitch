@@ -4,11 +4,19 @@
 
 An action selected under context A can receive feedback after the task has switched to B. TraceSwitch compares a single fading eligibility trace with an origin-tagged A/B bank on paired synthetic schedules. The central measure is early learning after A's rule reverses; the tagged bank did **not** consistently improve it.
 
-```text
-trial t: context A        subsequent trial: context B       delayed reward from t
-input → first spike → action ──────────────────────────────────→ signed feedback
-        record eligibility                                      single: mixed trace
-                                                                tagged: A-context bank
+```mermaid
+sequenceDiagram
+    participant Env as Synthetic task
+    participant Model as First-spike policy
+    participant Trace as Eligibility state
+    Env->>Model: Trial t: visible context A and pattern
+    Model->>Trace: Select action; accumulate A eligibility
+    Env->>Model: Later trial: visible context B and pattern
+    Model->>Trace: Select action; accumulate B eligibility
+    Note over Trace: Single shared trace mixes A and B contributions
+    Env->>Trace: Deliver trial t reward after later action
+    Trace->>Trace: Tagged method updates from cumulative A bank
+    Note over Trace: A bank may contain earlier A trials
 ```
 
 The tag names the reward's origin **context**, not its exact causal trial. Context is visible to every method before action selection. The reward is applied after the action and spike events on its delivery trial. Its delay is counted in trials, not milliseconds.
@@ -17,7 +25,7 @@ The tag names the reward's origin **context**, not its exact causal trial. Conte
 
 Primary endpoint: first 100 **context A** trials following reversal. Context B retention equals its first 100 post-reversal accuracies minus its last 100 pre-reversal accuracies. Final A is its last 100 post-reversal trials. Recovery is the completion of the first two consecutive 20-A-trial bins each at least 75% correct, or missing if no such bins occur. All method/delay results are retained; means below summarize the 10 paired seeds and are not confidence intervals.
 
-### Early context-A accuracy, ten-seed means
+### Early context-A accuracy, ten-seed means[^early-a]
 
 | Task | Delay | Single | Tagged | Tagged − single |
 |---|---:|---:|---:|---:|
@@ -29,6 +37,8 @@ Primary endpoint: first 100 **context A** trials following reversal. Context B r
 | Artificial quote labels | 1 | 0.455 | 0.443 | −0.012 |
 | Artificial quote labels | 3 | 0.461 | 0.421 | −0.040 |
 | Artificial quote labels | 6 | 0.488 | 0.438 | −0.050 |
+
+[^early-a]: At delay 6 in the binary-cue task, tagged accuracy was 0.531 versus 0.574 for the single trace, a −0.043 difference. These are means across ten paired seeds; see the [seed metrics](result/seed-metrics.csv).
 
 
 ![Early post-reversal context-A accuracy for single and tagged traces, shown by delay and synthetic task; ten-seed means without uncertainty intervals](result/measured-primary.png)
